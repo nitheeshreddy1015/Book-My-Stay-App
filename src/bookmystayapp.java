@@ -1,25 +1,120 @@
-public class BookMyStayApp {
+import java.util.*;
 
+class Room {
+    private String roomType;
+    private double pricePerNight;
+    private List<String> amenities;
+
+    public Room(String roomType, double pricePerNight, List<String> amenities) {
+        this.roomType = roomType;
+        this.pricePerNight = pricePerNight;
+        this.amenities = amenities;
+    }
+
+    public String getRoomType() {
+        return roomType;
+    }
+
+    public double getPricePerNight() {
+        return pricePerNight;
+    }
+
+    public List<String> getAmenities() {
+        return amenities;
+    }
+}
+
+class Inventory {
+    private Map<String, Integer> availability = new HashMap<>();
+
+    public void setAvailability(String roomType, int count) {
+        availability.put(roomType, count);
+    }
+
+    public Map<String, Integer> getAllAvailability() {
+        return availability;
+    }
+}
+
+class RoomSearchResult {
+    private String roomType;
+    private double price;
+    private List<String> amenities;
+    private int availableCount;
+
+    public RoomSearchResult(String roomType, double price, List<String> amenities, int availableCount) {
+        this.roomType = roomType;
+        this.price = price;
+        this.amenities = amenities;
+        this.availableCount = availableCount;
+    }
+
+    public String toString() {
+        return "Room Type: " + roomType +
+                ", Price: " + price +
+                ", Amenities: " + amenities +
+                ", Available: " + availableCount;
+    }
+}
+
+class SearchService {
+    private Inventory inventory;
+    private Map<String, Room> roomCatalog;
+
+    public SearchService(Inventory inventory, Map<String, Room> roomCatalog) {
+        this.inventory = inventory;
+        this.roomCatalog = roomCatalog;
+    }
+
+    public List<RoomSearchResult> searchAvailableRooms() {
+        List<RoomSearchResult> results = new ArrayList<>();
+
+        for (Map.Entry<String, Integer> entry : inventory.getAllAvailability().entrySet()) {
+            String roomType = entry.getKey();
+            int available = entry.getValue();
+
+            if (available > 0) {
+                Room room = roomCatalog.get(roomType);
+                if (room != null) {
+                    results.add(new RoomSearchResult(
+                            room.getRoomType(),
+                            room.getPricePerNight(),
+                            room.getAmenities(),
+                            available
+                    ));
+                }
+            }
+        }
+
+        return results;
+    }
+}
+
+public class BookMyStayApp {
     public static void main(String[] args) {
 
-        // Initialize inventory
-        RoomInventory inventory = new RoomInventory();
+        Inventory inventory = new Inventory();
+        inventory.setAvailability("Single", 3);
+        inventory.setAvailability("Double", 0);
+        inventory.setAvailability("Suite", 2);
 
-        // Display inventory
-        inventory.displayInventory();
+        Map<String, Room> roomCatalog = new HashMap<>();
 
-        System.out.println();
+        roomCatalog.put("Single",
+                new Room("Single", 1000, Arrays.asList("WiFi", "TV")));
 
-        // Check availability
-        int available = inventory.getAvailability("Single Room");
-        System.out.println("Single Room Available: " + available);
+        roomCatalog.put("Double",
+                new Room("Double", 1800, Arrays.asList("WiFi", "TV", "Mini Bar")));
 
-        // Update availability after booking
-        inventory.updateAvailability("Single Room", available - 2);
+        roomCatalog.put("Suite",
+                new Room("Suite", 3500, Arrays.asList("WiFi", "TV", "Jacuzzi")));
 
-        System.out.println("\nAfter Booking 2 Single Rooms:");
+        SearchService searchService = new SearchService(inventory, roomCatalog);
 
-        // Display updated inventory
-        inventory.displayInventory();
+        List<RoomSearchResult> results = searchService.searchAvailableRooms();
+
+        for (RoomSearchResult r : results) {
+            System.out.println(r);
+        }
     }
 }
