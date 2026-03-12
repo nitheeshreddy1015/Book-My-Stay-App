@@ -1,33 +1,25 @@
-public class bookmystayapp {
+public class BookMyStayApp {
+
     public static void main(String[] args) {
 
-        System.out.println("=================================");
-        System.out.println("      Book My Stay Application   ");
-        System.out.println("      Hotel Booking System v2.1  ");
-        System.out.println("=================================\n");
+        // Initialize inventory
+        RoomInventory inventory = new RoomInventory();
 
-        // Creating room objects (Polymorphism)
-        Room singleRoom = new SingleRoom();
-        Room doubleRoom = new DoubleRoom();
-        Room suiteRoom = new SuiteRoom();
+        // Display inventory
+        inventory.displayInventory();
 
-        // Static availability variables
-        int singleRoomAvailable = 5;
-        int doubleRoomAvailable = 3;
-        int suiteRoomAvailable = 2;
+        System.out.println();
 
-        // Display room details
-        System.out.println("Single Room Details:");
-        singleRoom.displayRoomDetails();
-        System.out.println("Available: " + singleRoomAvailable);
+        // Check availability
+        int available = inventory.getAvailability("Single Room");
+        System.out.println("Single Room Available: " + available);
 
-        System.out.println("\nDouble Room Details:");
-        doubleRoom.displayRoomDetails();
-        System.out.println("Available: " + doubleRoomAvailable);
+        // Update availability after booking
+        inventory.updateAvailability("Single Room", available - 2);
 
-        System.out.println("\nSuite Room Details:");
-        suiteRoom.displayRoomDetails();
-        System.out.println("Available: " + suiteRoomAvailable);
+        System.out.println("\nAfter Booking 2 Single Rooms:");
+
+        // Display updated inventory
+        inventory.displayInventory();
     }
 }
-
